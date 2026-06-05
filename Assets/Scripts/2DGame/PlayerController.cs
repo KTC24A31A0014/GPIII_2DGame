@@ -1,8 +1,7 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody))]
-[RequireComponent(typeof(BoxCollider))]
-[RequireComponent(typeof(Animator))]
+[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(BoxCollider2D))]
 
 public class PlayerController : MonoBehaviour
 {
@@ -10,30 +9,26 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float jumpForce = 7f;
     [SerializeField] private LayerMask groundLayer;
 
-    [Header("しゃがみ設定")]
-    [SerializeField] private Vector3 normalColliderSize     = new Vector3(1f, 2f, 1f);
-    [SerializeField] private Vector3 normalColliderCenter   = new Vector3(0f, 0.2f, 0f);
+    [Header("コライダー設定")]
+    [SerializeField] private Vector3 normalColliderSize     = new Vector3(1.5f, 4f, 1f);
 
     //-------------------内部変数-------------------//
 
-    private Rigidbody rb;
-    private Animator anime;
-    private BoxCollider bCollider;
+    private Rigidbody2D rb;
+    public Animator anime;
+    private BoxCollider2D bCollider;
 
     private bool isGrounded;
     private bool isDead;
 
-    private static readonly int AnimeRun    = Animator.StringToHash("Run");
-    private static readonly int AnimeJump   = Animator.StringToHash("Jump");
-    private static readonly int AnimeDead = Animator.StringToHash("Dead");
+    private static readonly int AnimeRun    = Animator.StringToHash("isRun");
+    private static readonly int AnimeJump   = Animator.StringToHash("jump");
+    private static readonly int AnimeDead = Animator.StringToHash("isDead");
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody>();
-        anime = GetComponent<Animator>();
-        bCollider = GetComponent<BoxCollider>();
-
-        rb.constraints = RigidbodyConstraints.FreezeRotation | RigidbodyConstraints.FreezePositionX | RigidbodyConstraints.FreezePositionZ;
+        rb = GetComponent<Rigidbody2D>();
+        bCollider = GetComponent<BoxCollider2D>();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -48,14 +43,14 @@ public class PlayerController : MonoBehaviour
         if (isDead) return;
 
         CheckGround();
-        HandleJump();
         UpdateAnime();
+        HandleJump();
     }
 
     private void CheckGround()
     {
-        Vector3 origin = transform.position + bCollider.center + Vector3.down * (bCollider.size.y / 2 - 0.1f);
-        isGrounded = Physics.CheckSphere(origin, 0.1f, groundLayer);
+        Vector2 origin = (Vector2)transform.position + bCollider.offset + Vector2.down * (bCollider.size.y * 0.5f + 0.05f);
+        isGrounded = Physics2D.OverlapCircle(origin, 0.1f, groundLayer);
     }   
 
     private void HandleJump()
@@ -64,14 +59,15 @@ public class PlayerController : MonoBehaviour
 
         if (jumpInput && isGrounded)
         {
-            rb.linearVelocity = new Vector3(0f, 0f, 0f);
-            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
+            anime.SetTrigger(AnimeJump);
         }
     }
 
     private void UpdateAnime()
     {
-        anime.SetBool(AnimeRun, isGrounded);
+        anime.SetBool(AnimeRun, true);
     }
 
     private void OnTriggerEnter(Collider other)

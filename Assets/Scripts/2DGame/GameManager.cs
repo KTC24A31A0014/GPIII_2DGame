@@ -1,6 +1,4 @@
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Android;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
@@ -21,7 +19,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private ObstacleSpawner obstacleSpawner;
     [SerializeField] private GroundScroller groundscroller;
 
-    public enum PlayerState { Idle, Playeing, Dead }
+    public enum PlayerState { Idle, Playing, Dead }
     public PlayerState State { get; private set; } = PlayerState.Idle;
 
     public float CurrentSpeed { get; private set; }
@@ -100,7 +98,7 @@ public class GameManager : MonoBehaviour
         SetState(PlayerState.Playing);
     }
 
-    public void Died()
+    public void OnPlayerDied()
     {
         if (Score > HiScore)
         {
@@ -120,7 +118,7 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-    private void SetState(AndroidGameState newState)
+    private void SetState(PlayerState newState)
     {
         State = newState;
         uiManager?.OnStateChanged(newState);

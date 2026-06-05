@@ -8,6 +8,7 @@ public class ObstacleMover : MonoBehaviour
     void Update()
     {
         if (GameManager.Instance == null) return;
+        if (GameManager.Instance.State != GameManager.PlayerState.Playing) return;
 
         float speed = GameManager.Instance.CurrentSpeed;
         transform.Translate(Vector3.left * speed * Time.deltaTime);

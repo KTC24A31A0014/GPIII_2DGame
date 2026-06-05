@@ -37,7 +37,7 @@ public class UIManager : MonoBehaviour
                 gameOverPanel?.SetActive(false);
                 break;
 
-            case GameManager.PlayerState.Playeing:
+            case GameManager.PlayerState.Playing:
                 startPanel?.SetActive(false);
                 gameOverPanel?.SetActive(false);
                 break;

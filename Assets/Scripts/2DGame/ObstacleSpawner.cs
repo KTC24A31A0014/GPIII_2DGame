@@ -61,7 +61,7 @@ public class ObstacleSpawner : MonoBehaviour
         else if (obstaclePrefabs.Length > 0)
         {
             int idx = Random.Range(0, obstaclePrefabs.Length);
-            Vector3 pos = new Vector3(spawnX, 0f, 0f);
+            Vector3 pos = new Vector3(spawnX, -1.44f, 0f);
             Instantiate(obstaclePrefabs[idx], pos, Quaternion.identity);
         }
     }
